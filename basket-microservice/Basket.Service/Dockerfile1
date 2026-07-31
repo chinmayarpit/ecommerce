@@ -1,0 +1,27 @@
+﻿
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+ARG BUILD_CONFIGURATION=Debug
+
+# sets the current working directory inside the container (docker container has it's own filesystem)
+WORKDIR /app
+
+COPY ["basket-microservice/Basket.Service/Basket.Service.csproj", "Basket.Service/"]
+# Copy the local nuget packages to container
+COPY ["local-nuget-packages/", "/local-nuget-packages/"]
+# Copy nuget.config to container
+COPY ["basket-microservice/nuget.config", "./"]
+# Copy everything (solution + project files)
+COPY ["Basket.Service/", "Basket.Service/"]
+
+RUN dotnet restore "Basket.Service/Basket.Service.csproj"
+
+# Move into your service directory
+WORKDIR /app/Basket.Service
+
+# Build the project (keeps debug symbols)
+RUN dotnet build "Basket.Service.csproj" -c $BUILD_CONFIGURATION
+
+# Run in development mode
+ENTRYPOINT ["dotnet", "bin/Debug/net10.0/Basket.Service.dll"]
+

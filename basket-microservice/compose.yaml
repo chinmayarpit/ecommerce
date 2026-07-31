@@ -1,0 +1,7 @@
+﻿services:
+  basket.service:
+    image: basket.service
+    build:
+      context: .
+      dockerfile: Basket.Service/Dockerfile
+

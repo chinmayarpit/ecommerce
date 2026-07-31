@@ -1,0 +1,55 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+  sql:
+    container_name: sql
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    ports:
+      - "1433:1433"
+    environment:
+      - "ACCEPT_EULA=Y"
+      - "MSSQL_SA_PASSWORD=<add-password-here>"
+  redis:
+    container_name: redis
+    image: redis:6.2-alpine
+    ports:
+      - "6379:6379"
+    
+  basket:
+    container_name: basket
+    build:
+      context: .
+      dockerfile: ./basket-microservice/Basket.Service/Dockerfile
+    ports:
+      - "8000:8080"
+    environment:
+      - "RabbitMq__Hostname=rabbitmq"
+      - "Redis__Configuration=redis:6379"
+  
+  order:
+    container_name: order
+    build:
+      context: .
+      dockerfile: ./order-microservice/Order.Service/Order.Service/Dockerfile
+    ports:
+      - "8001:8080"
+    environment:
+      - "ASPNETCORE_ENVIRONMENT=Development"
+      - "RabbitMq__HostName=rabbitmq"
+      - "ConnectionStrings__Default=Server=sql,1433;Database=Order;User Id=sa;Password=<add-password-here>;TrustServerCertificate=True"
+        
+  product:
+    container_name: product
+    build:
+      context: .
+      dockerfile: ./product-microservice/Product.Service/Product.Service/Dockerfile
+    ports:
+      - "8002:8080"
+    environment:
+      - "ASPNETCORE_ENVIRONMENT=Development"
+      - "RabbitMq__HostName=rabbitmq"
+      - "ConnectionStrings__Default=Server=sql,1433;Database=Product;User Id=sa;Password=<add-password-here>;TrustServerCertificate=True"
